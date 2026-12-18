@@ -1,8 +1,14 @@
 .venv/
 __pycache__/
 *.py[cod]
+.pytest_cache/
+.ruff_cache/
 .DS_Store
 .ipynb_checkpoints/
 data/
 mlruns/
 mlflow.db
+outputs/*/figures/*.html
+outputs/*/figures/*.pdf
+outputs/*/figures/*.png
+outputs/*.log

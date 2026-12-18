@@ -147,7 +147,12 @@ def run(dataset: str, cfg: dict, models: list[str]) -> pd.DataFrame:
         for rep, (X, rep_sec) in reps.items():
             curve = cluster.silhouette_curve(X, cfg, seed)
             k_sil = cluster.best_k(curve)
-            viz.save(viz.silhouette_line(curve, cfg, f"Silhouette pre KMeans · {rep}"), fig_dir, f"silhouette_{rep}", cfg)
+            viz.save(
+                viz.silhouette_line(curve, cfg, f"Silhouette pre KMeans · {rep}"),
+                fig_dir,
+                f"silhouette_{rep}",
+                cfg,
+            )
 
             variants = [
                 ("kmeans", k_true, f"{rep} + KMeans (k={k_true}, známe)", {}, f"{rep}_kmeans_k{k_true}"),
@@ -210,7 +215,7 @@ def run(dataset: str, cfg: dict, models: list[str]) -> pd.DataFrame:
 
         metrics = pd.DataFrame(results)
         metrics.to_csv(out / "metrics.csv", index=False)
-        (out / "info.json").write_text(json.dumps(info, ensure_ascii=False, indent=2))
+        (out / "info.json").write_text(json.dumps(info, ensure_ascii=False, indent=2), encoding="utf-8")
         (out / "intruder").mkdir(exist_ok=True)
         for slug, (sheet, key) in intruder_sheets.items():
             sheet.to_csv(out / "intruder" / f"{slug}_hodnotitel.csv", index=False)
@@ -241,8 +246,10 @@ def write_tables(out, info, metrics: pd.DataFrame, cluster_tables: dict, sens: p
          f"| Zdroj a licencia | {info['license']} |", "",
          "Rozdelenie kategórií: " + ", ".join(f"{k} {v}" for k, v in s["category_counts"].items()), "",
          "## Predspracovanie (Sekcia 3)", "",
-         f"Pred: {p['n_before']}, prázdne: {p['removed_empty']}, krátke: {p['removed_short']}, "
-         f"duplicitné: {p['removed_duplicates']}, po: {p['n_after']}.", "",
+         (
+             f"Pred: {p['n_before']}, prázdne: {p['removed_empty']}, krátke: {p['removed_short']}, "
+             f"duplicitné: {p['removed_duplicates']}, po: {p['n_after']}."
+         ), "",
          f"- Pôvodný: {info['example']['raw'][:400]}",
          f"- TF-IDF vetva: {info['example']['tfidf'][:400]}",
          f"- Embeddingová vetva: {info['example']['embedding'][:400]}", "",
@@ -266,7 +273,12 @@ def write_tables(out, info, metrics: pd.DataFrame, cluster_tables: dict, sens: p
         L.append(f"| {label} | " + " | ".join(_fmt(v, pct) for v in vals) + " |")
     L += ["", "## Popis zhlukov (Sekcia 4)", ""]
     for name, d in cluster_tables.items():
-        L += [f"### {name}", "", "| Zhluk | Veľkosť | Top slová | Názov | Dominantná kategória |", "|---|---|---|---|---|"]
+        L += [
+            f"### {name}",
+            "",
+            "| Zhluk | Veľkosť | Top slová | Názov | Dominantná kategória |",
+            "|---|---|---|---|---|",
+        ]
         L += [f"| {r.cluster} | {r.size} | {r.top_words} | {r.name or '[doplniť]'} | {r.dominant_category} |"
               for r in d.itertuples()]
         L.append("")

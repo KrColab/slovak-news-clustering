@@ -1,3 +1,0 @@
-warning: `VIRTUAL_ENV=/opt/anaconda3` does not match the project environment path `.venv` and will be ignored; use `--active` to target the active environment instead
-Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
-W1022 14:08:53.855000 12454 .venv/lib/python3.12/site-packages/torch/distributed/elastic/multiprocessing/redirects.py:35] NOTE: Redirects are currently not supported in MacOs.

@@ -2,12 +2,12 @@
 from __future__ import annotations
 
 import random
+from collections.abc import Callable
 
 import numpy as np
 import pandas as pd
 from sklearn.feature_extraction.text import CountVectorizer
 from sklearn.preprocessing import normalize
-
 
 _DESC_STOPWORDS = sorted({
     "mať", "byť", "môcť", "chcieť", "ísť", "stať", "prísť", "dať", "musieť",
@@ -55,13 +55,26 @@ def representative_docs(X: np.ndarray, labels: np.ndarray, n: int) -> dict[int, 
     return out
 
 
-def llm_name(top_words: list[str], examples: list[str]) -> str | None:
-    """Miesto pre názov zhluku od LLM (VO3). Zatiaľ bez LLM, názov sa doplní ručne."""
-    return None
+def llm_name(
+    top_words: list[str],
+    examples: list[str],
+    namer: Callable[[list[str], list[str]], str | None] | None = None,
+) -> str | None:
+    """Voliteľný rozširujúci hook na automatické pomenovanie zhluku (napr. cez LLM API)."""
+    if namer is None:
+        return None
+    return namer(top_words, examples)
 
 
-def describe_clusters(labels: np.ndarray, y_true, tfidf_texts: list[str], titles: list[str],
-                      X: np.ndarray, cfg: dict) -> pd.DataFrame:
+def describe_clusters(
+    labels: np.ndarray,
+    y_true,
+    tfidf_texts: list[str],
+    titles: list[str],
+    X: np.ndarray,
+    cfg: dict,
+    namer: Callable[[list[str], list[str]], str | None] | None = None,
+) -> pd.DataFrame:
     d = cfg["describe"]
     words = ctfidf(tfidf_texts, labels, d["top_n_words"])
     reps = representative_docs(X, labels, d["n_representative"])
@@ -76,7 +89,7 @@ def describe_clusters(labels: np.ndarray, y_true, tfidf_texts: list[str], titles
             "cluster": int(lab),
             "size": size,
             "top_words": ", ".join(cls_words) if lab != -1 else "—",
-            "name": (llm_name(cls_words, rep_titles) or "") if lab != -1 else "—",
+            "name": (llm_name(cls_words, rep_titles, namer=namer) or "") if lab != -1 else "—",
             "dominant_category": f"{dom} ({ct.loc[lab, dom] / size:.0%})",
             "representative_titles": " | ".join(rep_titles),
         })

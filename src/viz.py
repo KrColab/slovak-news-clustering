@@ -11,23 +11,23 @@ import plotly.graph_objects as go
 
 def cluster_colors(labels, cfg: dict) -> dict[str, str]:
     pal = cfg["viz"]["palette"]
-    return {str(l): (cfg["viz"]["noise_color"] if l == -1 else pal[int(l) % len(pal)])
-            for l in sorted(set(labels))}
+    return {str(lab): (cfg["viz"]["noise_color"] if lab == -1 else pal[int(lab) % len(pal)])
+            for lab in sorted(set(labels))}
 
 
 def _order(labels) -> list[str]:
-    return [str(l) for l in sorted(set(labels), key=lambda v: (v == -1, v))]
+    return [str(lab) for lab in sorted(set(labels), key=lambda v: (v == -1, v))]
 
 
 def umap_map(xy: np.ndarray, labels, titles, true_labels, cfg: dict, title: str) -> go.Figure:
-    df = pd.DataFrame({"x": xy[:, 0], "y": xy[:, 1], "zhluk": [str(l) for l in labels],
+    df = pd.DataFrame({"x": xy[:, 0], "y": xy[:, 1], "zhluk": [str(lab) for lab in labels],
                        "titulok": titles, "kategória": true_labels})
     fig = px.scatter(df, x="x", y="y", color="zhluk", hover_data=["titulok", "kategória"],
                      color_discrete_map=cluster_colors(labels, cfg),
                      category_orders={"zhluk": _order(labels)},
                      render_mode="svg", template=cfg["viz"]["template"], title=title)
-    fig.update_traces(marker=dict(size=3, opacity=0.7))
-    fig.update_layout(xaxis=dict(visible=False), yaxis=dict(visible=False), legend_itemsizing="constant")
+    fig.update_traces(marker={"size": 3, "opacity": 0.7})
+    fig.update_layout(xaxis={"visible": False}, yaxis={"visible": False}, legend_itemsizing="constant")
     return fig
 
 
@@ -49,19 +49,19 @@ def top_words(words_scores: dict[int, list[str]], cfg: dict, title: str) -> go.F
                  width=1100, height=max(400, 260 * nrows))
     fig.update_yaxes(matches=None, showticklabels=True, title=None)
     fig.update_xaxes(showticklabels=False, title=None)
-    fig.update_layout(showlegend=False, margin=dict(l=110, r=30))
+    fig.update_layout(showlegend=False, margin={"l": 110, "r": 30})
     return fig
 
 
 def cluster_sizes(labels, cfg: dict, title: str) -> go.Figure:
-    s = pd.Series([str(l) for l in labels]).value_counts().reindex(_order(labels)).reset_index()
+    s = pd.Series([str(lab) for lab in labels]).value_counts().reindex(_order(labels)).reset_index()
     s.columns = ["zhluk", "počet"]
     return px.bar(s, x="zhluk", y="počet", color="zhluk", color_discrete_map=cluster_colors(labels, cfg),
                   template=cfg["viz"]["template"], title=title).update_layout(showlegend=False)
 
 
 def confusion_heatmap(labels, true_labels, cfg: dict, title: str) -> go.Figure:
-    ct = pd.crosstab(pd.Series([str(l) for l in labels], name="zhluk"),
+    ct = pd.crosstab(pd.Series([str(lab) for lab in labels], name="zhluk"),
                      pd.Series(true_labels, name="kategória")).reindex(_order(labels))
     return px.imshow(ct, text_auto=True, aspect="auto", color_continuous_scale="Blues",
                      template=cfg["viz"]["template"], title=title,

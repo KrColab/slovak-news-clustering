@@ -4,9 +4,14 @@ from __future__ import annotations
 from itertools import combinations
 
 import numpy as np
-from sklearn.metrics import (adjusted_rand_score, completeness_score,
-                             davies_bouldin_score, homogeneity_score,
-                             silhouette_score, v_measure_score)
+from sklearn.metrics import (
+    adjusted_rand_score,
+    completeness_score,
+    davies_bouldin_score,
+    homogeneity_score,
+    silhouette_score,
+    v_measure_score,
+)
 
 
 def external(y_true, y_pred) -> dict:
@@ -20,7 +25,7 @@ def evaluate_labels(y_true, y_pred, X_space: np.ndarray, seed: int, sample: int 
     """Pri HDBSCAN dve verzie: šum ako samostatný zhluk (všetky dokumenty) a iba dokumenty mimo šumu."""
     y_true, y_pred = np.asarray(y_true), np.asarray(y_pred)
     noise = y_pred == -1
-    res = {"n_clusters": int(len(set(y_pred[~noise]))), "noise_share": float(noise.mean())}
+    res = {"n_clusters": len(set(y_pred[~noise])), "noise_share": float(noise.mean())}
     res.update(external(y_true, y_pred))
     if noise.any():
         res.update({f"{k}_no_noise": v for k, v in external(y_true[~noise], y_pred[~noise]).items()})

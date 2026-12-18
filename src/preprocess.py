@@ -47,8 +47,8 @@ def _lemmatize_stanza(texts: list[str], lang: str, cfg: dict) -> list[str]:
     for d in docs:
         lemmas = [w.lemma.lower() for s in d.sentences for w in s.words
                   if w.upos in keep and w.lemma]
-        lemmas = [_NON_ALPHA.sub("", l) for l in lemmas]
-        out.append(" ".join(l for l in lemmas if len(l) > 1))
+        lemmas = [_NON_ALPHA.sub("", lemma) for lemma in lemmas]
+        out.append(" ".join(lemma for lemma in lemmas if len(lemma) > 1))
     return out
 
 

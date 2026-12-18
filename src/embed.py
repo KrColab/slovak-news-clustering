@@ -29,6 +29,8 @@ def resolve_device(cfg: dict) -> str:
     if cfg["device"] != "auto":
         return cfg["device"]
     import torch
+    if torch.cuda.is_available():
+        return "cuda"
     return "mps" if torch.backends.mps.is_available() else "cpu"
 
 
@@ -56,11 +58,14 @@ def embed(texts: list[str], model_key: str, cfg: dict) -> tuple[np.ndarray, floa
     path = cfg["paths"]["embeddings"] / f"{model_key}_{m['revision'][:8]}_{data_version}.npy"
     meta = path.with_suffix(".json")
     if path.exists():
-        return np.load(path), json.loads(meta.read_text())["seconds"]
+        return np.load(path), json.loads(meta.read_text(encoding="utf-8"))["seconds"]
     t0 = time.perf_counter()
     E = encode(load_model(model_key, cfg), texts, model_key, cfg)
     seconds = time.perf_counter() - t0
     np.save(path, E)
-    meta.write_text(json.dumps({"model": m["name"], "revision": m["revision"], "prefix": m["prefix"],
-                                "n_docs": len(texts), "seconds": seconds}))
+    meta.write_text(
+        json.dumps({"model": m["name"], "revision": m["revision"], "prefix": m["prefix"],
+                    "n_docs": len(texts), "seconds": seconds}),
+        encoding="utf-8",
+    )
     return E, seconds
